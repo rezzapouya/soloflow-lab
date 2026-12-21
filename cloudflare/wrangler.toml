@@ -1,0 +1,13 @@
+name = "soloflow-lab-api"
+main = "src/index.js"
+compatibility_date = "2026-12-21"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "soloflow-lab-orders"
+database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+
+[vars]
+SITE_ORIGIN = "https://rezzapouya.github.io"
+PAYMENTS_ENABLED = "false"

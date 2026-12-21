@@ -28,3 +28,18 @@ CREATE TABLE IF NOT EXISTS payment_events (
 
 CREATE INDEX IF NOT EXISTS idx_payment_events_order
   ON payment_events(order_id, created_at);
+
+
+-- Private, order-bound download grants. Raw bearer tokens are never stored.
+CREATE TABLE IF NOT EXISTS download_tokens (
+  token_hash TEXT PRIMARY KEY,
+  order_id TEXT NOT NULL REFERENCES orders(id),
+  object_key TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  download_count INTEGER NOT NULL DEFAULT 0 CHECK (download_count >= 0),
+  max_downloads INTEGER NOT NULL DEFAULT 5 CHECK (max_downloads BETWEEN 1 AND 10),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_download_tokens_order
+  ON download_tokens(order_id, expires_at);

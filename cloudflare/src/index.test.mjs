@@ -86,6 +86,57 @@ test("private download requires a fulfilled order and consumes one grant", async
   assert.equal(updateCount, 1);
 });
 
+test("private download supports a private Backblaze B2 S3-compatible bucket", async () => {
+  const originalFetch = globalThis.fetch;
+  let requestedUrl = "";
+  let authorization = "";
+  globalThis.fetch = async (url, init) => {
+    requestedUrl = String(url);
+    authorization = init.headers.authorization || "";
+    assert.equal(init.method, "GET");
+    assert.ok(init.headers["x-amz-date"]);
+    assert.ok(init.headers["x-amz-content-sha256"]);
+    return new Response("private B2 asset", {
+      status: 200,
+      headers: { "content-type": "application/pdf", "content-length": "16" }
+    });
+  };
+  try {
+    const env = {
+      B2_ENDPOINT: "https://s3.us-west-004.backblazeb2.com",
+      B2_BUCKET: "soloflow-private",
+      B2_REGION: "us-west-004",
+      B2_KEY_ID: "test-key-id",
+      B2_APP_KEY: "test-application-key",
+      DB: {
+        prepare(sql) {
+          return {
+            bind() {
+              return {
+                async first() {
+                  if (sql.includes("SELECT dt.object_key")) {
+                    return { object_key: "paid/en/starter.pdf", expires_at: Math.floor(Date.now() / 1000) + 300, download_count: 0, max_downloads: 2 };
+                  }
+                  if (sql.includes("UPDATE download_tokens")) return { download_count: 1 };
+                  throw new Error("Unexpected SQL");
+                }
+              };
+            }
+          };
+        }
+      }
+    };
+    const response = await worker.fetch(request(`/api/download?token=${"c".repeat(64)}`), env);
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), "private B2 asset");
+    assert.equal(requestedUrl, "https://s3.us-west-004.backblazeb2.com/soloflow-private/paid/en/starter.pdf");
+    assert.match(authorization, /^AWS4-HMAC-SHA256 Credential=test-key-id\\//);
+    assert.equal(response.headers.get("cache-control"), "private, no-store, max-age=0");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("download route rejects unsupported HTTP methods", async () => {
   const response = await worker.fetch(request("/api/download", { method: "POST" }), {});
   assert.equal(response.status, 404);

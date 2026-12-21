@@ -7,7 +7,7 @@ https://rezzapouya.github.io/soloflow-lab/
 
 ## Current status
 - Public home page, product catalogue, privacy and disclosure pages.
-- **AI Creator Starter Kit** is published as a free beta in English and Persian under `products/`.
+- Three complete digital kits are published as free betas in English and Persian under `products/`: AI Creator Starter Kit, Solo Business OS, and AI Tool Decision Matrix.
 - Solo Business OS and AI Tool Decision Matrix remain in development.
 - Cloudflare Worker exposes `GET /api/health` and `GET /api/catalog`.
 - D1 database schema is prepared for future order records.

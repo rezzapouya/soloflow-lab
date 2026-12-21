@@ -33,20 +33,28 @@ const catalog = [
   {
     id: "solo-business-os",
     name: "Solo Business OS",
-    description: "A lightweight operating system for planning, projects, and repeatable operations.",
-    status: "in-development",
+    description: "A lightweight operating system for weekly planning, projects, customer pipeline, procedures, and reviews.",
+    status: "free-beta",
     price: null,
     currency: null,
-    languages: []
+    languages: ["en", "fa"],
+    files: {
+      en: "https://rezzapouya.github.io/soloflow-lab/products/solo-business-os.md",
+      fa: "https://rezzapouya.github.io/soloflow-lab/products/solo-business-os-fa.md"
+    }
   },
   {
     id: "ai-tool-decision-matrix",
     name: "AI Tool Decision Matrix",
-    description: "A structured framework for comparing tools by use case, quality, privacy, limits, and cost.",
-    status: "in-development",
+    description: "A weighted, vendor-neutral framework for comparing AI tools by task fit, quality, privacy, reliability, and cost.",
+    status: "free-beta",
     price: null,
     currency: null,
-    languages: []
+    languages: ["en", "fa"],
+    files: {
+      en: "https://rezzapouya.github.io/soloflow-lab/products/ai-tool-decision-matrix.md",
+      fa: "https://rezzapouya.github.io/soloflow-lab/products/ai-tool-decision-matrix-fa.md"
+    }
   }
 ];
 

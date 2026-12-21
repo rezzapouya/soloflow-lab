@@ -102,3 +102,12 @@ Until then, the public wallet page is informational only and must clearly say no
 ## Read-only catalogue API
 
 The deployed `GET /api/catalog` endpoint exposes the three individual kits and the all-three bundle, with localized page and PDF URLs for all 12 published languages. The endpoint is informational only: each entry remains `free-beta`, `price: null`, and `saleEnabled: false`. The API does not create orders or accept payment claims. The health endpoint reports checkout unavailable. This catalogue expansion does not change any payment go-live gate.
+
+
+## Private download endpoint implementation
+
+The Worker now has a guarded `GET /api/download?token=...` route. It accepts only a 64-character hexadecimal bearer token, hashes it with SHA-256, looks up the grant in D1, requires the related order to be `fulfilled`, checks expiry and the maximum download count, fetches the object only from the private `PREMIUM_ASSETS` R2 binding, and atomically consumes a download slot. The database stores only the token hash, never the bearer token. Responses are marked private/no-store and force attachment download.
+
+The `download_tokens` table is added idempotently to the D1 schema. Tokens are not issued by any public route, and there is still no order-creation or payment-verification route. A future trusted payment-fulfilment service must generate 32 cryptographically random bytes, store only the SHA-256 hash alongside an allowlisted `paid/<language>/<sku>.pdf` object key, expiry, and download limit, and issue the raw token to the customer once. The endpoint must remain unused until real private assets are uploaded and payment verification is complete.
+
+The public GitHub repository is not a suitable source for paid assets. Never commit premium files, token values, wallet secrets, or R2 credentials to it.

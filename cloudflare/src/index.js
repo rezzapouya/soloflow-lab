@@ -55,6 +55,64 @@ async function sha256Hex(value) {
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
+const hex = (bytes) => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
+const encoder = new TextEncoder();
+
+async function hmacSha256(key, value) {
+  const cryptoKey = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(value)));
+}
+
+async function fetchB2PrivateObject(env, objectKey) {
+  const endpoint = String(env.B2_ENDPOINT || "").replace(/\/$/, "");
+  const bucket = String(env.B2_BUCKET || "");
+  const region = String(env.B2_REGION || "");
+  const keyId = String(env.B2_KEY_ID || "");
+  const appKey = String(env.B2_APP_KEY || "");
+  if (!endpoint || !bucket || !region || !keyId || !appKey) return null;
+
+  const encodedKey = objectKey.split("/").map(encodeURIComponent).join("/");
+  const url = new URL(`${endpoint}/${encodeURIComponent(bucket)}/${encodedKey}`);
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
+  const dateStamp = amzDate.slice(0, 8);
+  const payloadHash = await sha256Hex("");
+  const canonicalHeaders = `host:${url.host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`;
+  const signedHeaders = "host;x-amz-content-sha256;x-amz-date";
+  const canonicalRequest = ["GET", url.pathname, "", canonicalHeaders, signedHeaders, payloadHash].join("\n");
+  const scope = `${dateStamp}/${region}/s3/aws4_request`;
+  const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, await sha256Hex(canonicalRequest)].join("\n");
+
+  const kDate = await hmacSha256(encoder.encode(`AWS4${appKey}`), dateStamp);
+  const kRegion = await hmacSha256(kDate, region);
+  const kService = await hmacSha256(kRegion, "s3");
+  const kSigning = await hmacSha256(kService, "aws4_request");
+  const signature = hex(await crypto.subtle.sign(
+    "HMAC",
+    await crypto.subtle.importKey("raw", kSigning, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]),
+    encoder.encode(stringToSign)
+  ));
+
+  const response = await fetch(url.toString(), {
+    method: "GET",
+    headers: {
+      "x-amz-date": amzDate,
+      "x-amz-content-sha256": payloadHash,
+      authorization: `AWS4-HMAC-SHA256 Credential=${keyId}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`
+    },
+    redirect: "error"
+  });
+  if (!response.ok) {
+    if (response.status === 404) return { missing: true };
+    throw new Error(`Private storage request failed with HTTP ${response.status}`);
+  }
+  return {
+    body: response.body,
+    size: Number(response.headers.get("content-length") || 0),
+    contentType: response.headers.get("content-type") || "application/octet-stream"
+  };
+}
+
 async function servePrivateDownload(request, env, headers) {
   const url = new URL(request.url);
   const token = url.searchParams.get("token") || "";
@@ -62,7 +120,8 @@ async function servePrivateDownload(request, env, headers) {
     return json({ error: "A valid download token is required." }, 400, headers);
   }
 
-  if (!env.PREMIUM_ASSETS) {
+  const b2Configured = Boolean(env.B2_ENDPOINT && env.B2_BUCKET && env.B2_REGION && env.B2_KEY_ID && env.B2_APP_KEY);
+  if (!env.PREMIUM_ASSETS && !b2Configured) {
     return json({ error: "Private delivery storage is not configured." }, 503, headers);
   }
   if (!env.DB) {
@@ -90,8 +149,15 @@ async function servePrivateDownload(request, env, headers) {
     return json({ error: "Stored asset reference is invalid." }, 500, headers);
   }
 
-  const object = await env.PREMIUM_ASSETS.get(objectKey);
-  if (!object) return json({ error: "The private product file is not available yet." }, 404, headers);
+  let object;
+  try {
+    object = env.PREMIUM_ASSETS
+      ? await env.PREMIUM_ASSETS.get(objectKey)
+      : await fetchB2PrivateObject(env, objectKey);
+  } catch {
+    return json({ error: "Private storage is temporarily unavailable." }, 503, headers);
+  }
+  if (!object || object.missing) return json({ error: "The private product file is not available yet." }, 404, headers);
 
   const consumed = await env.DB.prepare(
     `UPDATE download_tokens
@@ -111,9 +177,9 @@ async function servePrivateDownload(request, env, headers) {
 
   const filename = objectKey.split("/").pop().replace(/[^a-zA-Z0-9._-]/g, "_");
   const responseHeaders = new Headers(headers);
-  responseHeaders.set("content-type", object.httpMetadata?.contentType || "application/octet-stream");
+  responseHeaders.set("content-type", object.httpMetadata?.contentType || object.contentType || "application/octet-stream");
   responseHeaders.set("content-disposition", `attachment; filename="${filename}"`);
-  responseHeaders.set("content-length", String(object.size));
+  if (object.size > 0) responseHeaders.set("content-length", String(object.size));
   responseHeaders.set("cache-control", "private, no-store, max-age=0");
   responseHeaders.set("pragma", "no-cache");
   responseHeaders.set("x-content-type-options", "nosniff");
@@ -172,7 +238,8 @@ export default {
         status: "scaffold",
         paymentsEnabled: false,
         checkoutAvailable: false,
-        privateStorageConfigured: Boolean(env.PREMIUM_ASSETS)
+        privateStorageConfigured: Boolean(env.PREMIUM_ASSETS || (env.B2_ENDPOINT && env.B2_BUCKET && env.B2_REGION && env.B2_KEY_ID && env.B2_APP_KEY)),
+        privateStorageProvider: env.PREMIUM_ASSETS ? "cloudflare-r2" : (env.B2_ENDPOINT && env.B2_BUCKET && env.B2_REGION && env.B2_KEY_ID && env.B2_APP_KEY ? "backblaze-b2" : null)
       }, 200, headers);
     }
 

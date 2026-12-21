@@ -6,6 +6,12 @@ on:
     paths:
       - 'en.html'
       - 'fa.html'
+      - 'en-ai-creator-starter-kit.html'
+      - 'fa-ai-creator-starter-kit.html'
+      - 'en-solo-business-os.html'
+      - 'fa-solo-business-os.html'
+      - 'en-ai-tool-decision-matrix.html'
+      - 'fa-ai-tool-decision-matrix.html'
       - 'zh.html'
       - 'es.html'
       - 'pt.html'

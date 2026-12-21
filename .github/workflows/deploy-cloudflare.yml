@@ -54,6 +54,15 @@ jobs:
         run: |
           npx --yes wrangler@4 d1 execute soloflow-lab-orders --remote --file=cloudflare/schema.sql --config cloudflare/wrangler.toml
 
+      - name: Ensure private R2 bucket exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if ! npx --yes wrangler@4 r2 bucket list --config cloudflare/wrangler.toml | grep -Fq "soloflow-lab-private-assets"; then
+            npx --yes wrangler@4 r2 bucket create soloflow-lab-private-assets --config cloudflare/wrangler.toml
+          fi
+
       - name: Deploy Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -72,7 +81,8 @@ jobs:
               if (!healthResponse.ok) throw new Error(`Health HTTP ${healthResponse.status}`);
               const health = await healthResponse.json();
               if (health.service !== "SoloFlow Lab API" || health.status !== "scaffold" ||
-                  health.paymentsEnabled !== false || health.checkoutAvailable !== false) {
+                  health.paymentsEnabled !== false || health.checkoutAvailable !== false ||
+                  health.privateStorageConfigured !== true) {
                 throw new Error(`Unexpected health payload: ${JSON.stringify(health)}`);
               }
 
@@ -99,6 +109,11 @@ jobs:
                   throw new Error(`Missing localized page/PDF links: ${id}`);
                 }
               }
+              const downloadResponse = await fetch(`${base}/api/download`, { headers: { "cache-control": "no-cache" } });
+              if (downloadResponse.status !== 400) {
+                throw new Error(`Download route did not reject a missing token: HTTP ${downloadResponse.status}`);
+              }
+              console.log("Private download guard passed (missing token rejected).");
               console.log("Health check passed:", JSON.stringify(health));
               console.log("Catalogue check passed:", JSON.stringify({
                 products: catalog.products.length,

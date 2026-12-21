@@ -3,7 +3,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 (async () => {
-  const languages = ["en", "fa", "zh", "es", "pt", "de", "ja", "ko", "hi", "ar", "fr", "ru"];
+  // Product-specific HTML pages are generated for every language before this workflow runs.
+const languages = ["en", "fa", "zh", "es", "pt", "de", "ja", "ko", "hi", "ar", "fr", "ru"];
   const products = ["ai-creator-starter-kit", "solo-business-os", "ai-tool-decision-matrix"];
   fs.mkdirSync("pdf", { recursive: true });
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });

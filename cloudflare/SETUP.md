@@ -35,7 +35,7 @@ These are planning values only. The API catalogue may expose them as `proposedPr
 
 The Worker is intentionally a scaffold:
 - `GET /api/health` reports service health and confirms payments remain disabled.
-- `GET /api/catalog` returns the public, read-only product catalogue and published resource links.
+- `GET /api/catalog` returns four read-only catalogue entries (three kits plus the all-three bundle), draft price hints, and page/PDF links for all 12 published languages. Actual prices remain null and every entry has `saleEnabled: false`.
 - Other `/api/*` routes are not available and do not accept orders.
 - `PAYMENTS_ENABLED` is `false`.
 - No order intake, payment verification, or automatic product delivery is active.
@@ -64,8 +64,16 @@ GitHub Actions runs the health check after every deployment. The expected respon
 {
   "service": "SoloFlow Lab API",
   "status": "scaffold",
-  "paymentsEnabled": false
+  "paymentsEnabled": false,
+  "checkoutAvailable": false
 }
 ```
 
 The health check is not a payment readiness check. Keep payments disabled until every requirement above is complete.
+
+
+## Public catalogue response
+
+The Worker catalogue lists English, Persian, Chinese, Spanish, Portuguese, German, Japanese, Korean, Hindi, Arabic, French, and Russian. Each individual kit exposes a localized HTML page and PDF link for each language. The bundle exposes the corresponding language hub and combined PDF. These are currently free-beta public resources, not paid files.
+
+The API intentionally has no order-creation or payment-verification route. Its health endpoint must continue to report `paymentsEnabled: false` and `checkoutAvailable: false`. Deployment checks enforce these safe defaults, the four catalogue entries, all 12 languages, and draft-only prices.

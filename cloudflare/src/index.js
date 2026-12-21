@@ -191,21 +191,21 @@ const catalog = [
   product({
     id: "ai-creator-starter-kit",
     name: "AI Creator Starter Kit",
-    description: "A human-reviewed workflow, reusable prompts, quality checklist, and weekly publishing planner.",
+    description: "Expanded creator playbook with a 14-day publishing sprint, worked example, editorial scorecard, reusable prompts, and downloadable tracker.",
     slug: "ai-creator-starter-kit",
     proposedPrice: "3.99"
   }),
   product({
     id: "solo-business-os",
     name: "Solo Business OS",
-    description: "A lightweight operating system for weekly planning, projects, customer pipeline, procedures, and reviews.",
+    description: "Expanded solo-business operating system with a 90-day cadence, capacity and pricing worksheet, client onboarding checklist, and weekly dashboard.",
     slug: "solo-business-os",
     proposedPrice: "4.99"
   }),
   product({
     id: "ai-tool-decision-matrix",
     name: "AI Tool Decision Matrix",
-    description: "A weighted, vendor-neutral framework for comparing AI tools by task fit, quality, privacy, reliability, and cost.",
+    description: "Expanded vendor-neutral AI evaluation kit with copy-ready test plans, a worked meeting-notes example, decision thresholds, and scorecard template.",
     slug: "ai-tool-decision-matrix",
     proposedPrice: "2.99"
   }),
@@ -235,7 +235,8 @@ export default {
     if (url.pathname === "/api/health" && request.method === "GET") {
       return json({
         service: "SoloFlow Lab API",
-        status: "scaffold",
+        status: "operational_limited",
+        salesMode: "free-preview",
         paymentsEnabled: false,
         checkoutAvailable: false,
         privateStorageConfigured: Boolean(env.PREMIUM_ASSETS || (env.B2_ENDPOINT && env.B2_BUCKET && env.B2_REGION && env.B2_KEY_ID && env.B2_APP_KEY)),
@@ -250,7 +251,7 @@ export default {
     if (url.pathname === "/api/catalog" && request.method === "GET") {
       return json({
         service: "SoloFlow Lab",
-        catalogVersion: 2,
+        catalogVersion: 3,
         currency: "USDT",
         supportedPaymentNetworks: ["TRC20", "ERC20"],
         paymentsEnabled: false,

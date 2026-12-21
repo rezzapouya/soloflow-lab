@@ -65,6 +65,21 @@ Never mark an order paid based on a screenshot, pasted transaction hash alone, b
 - Private file storage and short-lived download URLs.
 - Privacy notice, data minimization, retention schedule, refund policy, and incident process.
 
+## Proposed introductory product pricing (draft only)
+
+The operator approved choosing fair introductory prices. The current proposed catalog is stored in `cloudflare/product-pricing.json` and is **not live checkout pricing**:
+
+| SKU | Product | Price |
+|---|---|---:|
+| `ai-creator-starter-kit` | AI Creator Starter Kit | 3.99 USDT |
+| `solo-business-os` | Solo Business OS | 4.99 USDT |
+| `ai-tool-decision-matrix` | AI Tool Decision Matrix | 2.99 USDT |
+| `all-three-bundle` | All three products | 8.99 USDT |
+
+Prices are one-time, identical on TRC20 and ERC20, and denominated in USDT. The bundle is approximately 25% below the combined individual prices. Amounts in base units are recorded as integer strings (USDT uses 6 decimals on both supported chains). Reassess pricing after the kits gain worked examples, editable assets, and more substantial content.
+
+**Do not display these as purchasable prices or accept funds yet.** The current product files are still marked free beta and are publicly accessible. Before charging, move paid deliverables to private storage, implement secure order-specific deposits and chain verification, complete legal/provider eligibility review, and pass the go-live gates below.
+
 ## Go-live gates
 
 Do not set `PAYMENTS_ENABLED=true` until all are true:

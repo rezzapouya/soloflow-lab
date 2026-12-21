@@ -97,3 +97,8 @@ Do not set `PAYMENTS_ENABLED=true` until all are true:
 8. The operator explicitly authorizes live activation after reviewing the test evidence.
 
 Until then, the public wallet page is informational only and must clearly say not to send funds.
+
+
+## Read-only catalogue API
+
+The deployed `GET /api/catalog` endpoint exposes the three individual kits and the all-three bundle, with localized page and PDF URLs for all 12 published languages. The endpoint is informational only: each entry remains `free-beta`, `price: null`, and `saleEnabled: false`. The API does not create orders or accept payment claims. The health endpoint reports checkout unavailable. This catalogue expansion does not change any payment go-live gate.

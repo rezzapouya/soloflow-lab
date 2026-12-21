@@ -4,17 +4,24 @@ const path = require("node:path");
 
 (async () => {
   const languages = ["en", "fa", "zh", "es", "pt", "de", "ja", "ko", "hi", "ar", "fr", "ru"];
+  const products = ["ai-creator-starter-kit", "solo-business-os", "ai-tool-decision-matrix"];
   fs.mkdirSync("pdf", { recursive: true });
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   try {
-    for (const lang of languages) {
-      const source = path.resolve(`${lang}.html`);
-      if (!fs.existsSync(source)) throw new Error(`Missing localized page: ${source}`);
-      const page = await browser.newPage({ locale: lang === "fa" || lang === "ar" ? "fa" : lang });
+    const jobs = [
+      ...languages.map(lang => ({ lang, file: `${lang}.html`, output: `${lang}.pdf` })),
+      ...languages.flatMap(lang => products.map(product => ({
+        lang, file: `${lang}-${product}.html`, output: `${lang}-${product}.pdf`
+      })))
+    ];
+    for (const job of jobs) {
+      const source = path.resolve(job.file);
+      if (!fs.existsSync(source)) throw new Error(`Missing page: ${source}`);
+      const page = await browser.newPage({ locale: job.lang });
       await page.goto("file://" + source, { waitUntil: "load" });
       await page.emulateMedia({ media: "print" });
       await page.pdf({
-        path: path.resolve(`pdf/${lang}.pdf`),
+        path: path.resolve(`pdf/${job.output}`),
         format: "A4",
         printBackground: true,
         preferCSSPageSize: true,
@@ -24,7 +31,7 @@ const path = require("node:path");
         footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#667085"><span class="pageNumber"></span> / <span class="totalPages"></span> · SoloFlow Lab</div>'
       });
       await page.close();
-      console.log(`Rendered pdf/${lang}.pdf`);
+      console.log(`Rendered pdf/${job.output}`);
     }
   } finally {
     await browser.close();

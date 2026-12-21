@@ -130,7 +130,7 @@ test("private download supports a private Backblaze B2 S3-compatible bucket", as
     assert.equal(response.status, 200);
     assert.equal(await response.text(), "private B2 asset");
     assert.equal(requestedUrl, "https://s3.us-west-004.backblazeb2.com/soloflow-private/paid/en/starter.pdf");
-    assert.match(authorization, /^AWS4-HMAC-SHA256 Credential=test-key-id\\//);
+    assert.ok(authorization.startsWith("AWS4-HMAC-SHA256 Credential=test-key-id/"));
     assert.equal(response.headers.get("cache-control"), "private, no-store, max-age=0");
   } finally {
     globalThis.fetch = originalFetch;

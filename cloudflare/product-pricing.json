@@ -1,0 +1,55 @@
+{
+  "catalog_version": 1,
+  "status": "draft_not_live",
+  "currency": "USDT",
+  "allowed_networks": [
+    "TRC20",
+    "ERC20"
+  ],
+  "decimals": 6,
+  "billing": "one_time",
+  "prices_are_identical_on_both_networks": true,
+  "products": [
+    {
+      "sku": "ai-creator-starter-kit",
+      "name": "AI Creator Starter Kit",
+      "amount_usdt": "3.99",
+      "amount_base_units": "3990000",
+      "included_languages": 12
+    },
+    {
+      "sku": "solo-business-os",
+      "name": "Solo Business OS",
+      "amount_usdt": "4.99",
+      "amount_base_units": "4990000",
+      "included_languages": 12
+    },
+    {
+      "sku": "ai-tool-decision-matrix",
+      "name": "AI Tool Decision Matrix",
+      "amount_usdt": "2.99",
+      "amount_base_units": "2990000",
+      "included_languages": 12
+    },
+    {
+      "sku": "all-three-bundle",
+      "name": "SoloFlow Lab Starter Bundle",
+      "amount_usdt": "8.99",
+      "amount_base_units": "8990000",
+      "included_skus": [
+        "ai-creator-starter-kit",
+        "solo-business-os",
+        "ai-tool-decision-matrix"
+      ],
+      "included_languages": 12
+    }
+  ],
+  "activation_requirements": [
+    "Do not enable checkout while status is draft_not_live.",
+    "Remove paid deliverables from public static hosting and move them to private object storage before charging.",
+    "Verify the operator's legal eligibility and provider terms for every operating and customer jurisdiction.",
+    "Complete unique order deposit addresses, server-side chain verification, D1 idempotency, private expiring downloads, refunds and audit controls.",
+    "Run end-to-end tests on TRC20 and ERC20 and obtain explicit operator approval before activation."
+  ],
+  "note": "Introductory pricing proposal for the current concise digital kits. Reassess after adding worked examples, editable templates and substantial product upgrades. No payment is currently accepted."
+}

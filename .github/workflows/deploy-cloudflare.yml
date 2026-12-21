@@ -69,7 +69,13 @@ jobs:
           set -e
           if [ "$LIST_STATUS" -ne 0 ]; then
             echo "$BUCKETS"
-            echo "::error::Cloudflare token needs Account > Workers R2 Storage > Write permission."
+            if printf '%s' "$BUCKETS" | grep -Fq "10042"; then
+              echo "::error::Cloudflare R2 is not enabled for this account yet. Enable/subscribe to R2 in the Cloudflare Dashboard, then rerun this workflow. The token permission is already present."
+            elif printf '%s' "$BUCKETS" | grep -E -q "10000|10002|10003"; then
+              echo "::error::Cloudflare rejected the token. Verify CLOUDFLARE_API_TOKEN includes Account > Workers R2 Storage > Edit and is the current token value."
+            else
+              echo "::error::Cloudflare R2 bucket listing failed. Review the API error above."
+            fi
             exit 1
           fi
           if ! printf '%s' "$BUCKETS" | grep -Fq "soloflow-lab-private-assets"; then

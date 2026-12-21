@@ -30,6 +30,9 @@ jobs:
       - name: Validate Worker JavaScript
         run: node --check cloudflare/src/index.js
 
+      - name: Run Worker security regression tests
+        run: node --test cloudflare/src/index.test.mjs
+
       - name: Enforce safe catalogue defaults
         run: |
           node --input-type=module <<'NODE'

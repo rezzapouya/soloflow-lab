@@ -11,7 +11,3 @@ database_id = "c6e0c4c1-b49a-4f6b-86ba-ac856edb0748"
 [vars]
 SITE_ORIGIN = "https://rezzapouya.github.io"
 PAYMENTS_ENABLED = "false"
-
-[[r2_buckets]]
-binding = "PREMIUM_ASSETS"
-bucket_name = "soloflow-lab-private-assets"

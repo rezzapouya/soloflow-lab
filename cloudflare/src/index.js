@@ -86,7 +86,7 @@ async function servePrivateDownload(request, env, headers) {
   }
 
   const objectKey = String(row.object_key || "");
-  if (!objectKey.startsWith("paid/") || objectKey.includes("..") || objectKey.includes("\\\\") || objectKey.length > 240) {
+  if (!objectKey.startsWith("paid/") || objectKey.includes("..") || objectKey.includes("\\") || objectKey.length > 240) {
     return json({ error: "Stored asset reference is invalid." }, 500, headers);
   }
 

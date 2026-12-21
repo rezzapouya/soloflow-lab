@@ -26,6 +26,27 @@ jobs:
       - name: Validate Worker JavaScript
         run: node --check cloudflare/src/index.js
 
+      - name: Enforce safe catalogue defaults
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const source = fs.readFileSync("cloudflare/src/index.js", "utf8");
+          const required = [
+            'paymentsEnabled: false',
+            'checkoutAvailable: false',
+            'saleEnabled: false',
+            'status: "free-beta"',
+            'LANGUAGES = ["en", "fa", "zh", "es", "pt", "de", "ja", "ko", "hi", "ar", "fr", "ru"]',
+            'id: "all-three-bundle"'
+          ];
+          const missing = required.filter(value => !source.includes(value));
+          if (missing.length) {
+            console.error("Missing safe catalogue requirements:", missing);
+            process.exit(1);
+          }
+          console.log("Safe catalogue defaults verified.");
+          NODE
+
       - name: Apply D1 schema
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -40,35 +61,57 @@ jobs:
         run: |
           npx --yes wrangler@4 deploy --config cloudflare/wrangler.toml
 
-      - name: Verify deployed health endpoint
+      - name: Verify deployed health and catalogue endpoints
         run: |
           node --input-type=module <<'NODE'
-          const endpoint = "https://shiny-firefly-7c15.rezza-pouya.workers.dev/api/health";
+          const base = "https://shiny-firefly-7c15.rezza-pouya.workers.dev";
           let lastError;
           for (let attempt = 1; attempt <= 10; attempt++) {
             try {
-              const response = await fetch(endpoint, { headers: { "cache-control": "no-cache" } });
-              if (!response.ok) throw new Error(`HTTP ${response.status}`);
-              const body = await response.json();
-              if (body.service !== "SoloFlow Lab API" || body.status !== "scaffold" || body.paymentsEnabled !== false) {
-                throw new Error(`Unexpected health payload: ${JSON.stringify(body)}`);
+              const healthResponse = await fetch(`${base}/api/health`, { headers: { "cache-control": "no-cache" } });
+              if (!healthResponse.ok) throw new Error(`Health HTTP ${healthResponse.status}`);
+              const health = await healthResponse.json();
+              if (health.service !== "SoloFlow Lab API" || health.status !== "scaffold" ||
+                  health.paymentsEnabled !== false || health.checkoutAvailable !== false) {
+                throw new Error(`Unexpected health payload: ${JSON.stringify(health)}`);
               }
-              console.log("Health check passed:", JSON.stringify(body));
-              const catalogResponse = await fetch("https://shiny-firefly-7c15.rezza-pouya.workers.dev/api/catalog", { headers: { "cache-control": "no-cache" } });
+
+              const catalogResponse = await fetch(`${base}/api/catalog`, { headers: { "cache-control": "no-cache" } });
               if (!catalogResponse.ok) throw new Error(`Catalog HTTP ${catalogResponse.status}`);
               const catalog = await catalogResponse.json();
-              const starter = catalog.products?.find(product => product.id === "ai-creator-starter-kit");
-              if (!starter || starter.status !== "free-beta" || !starter.files?.en || !starter.files?.fa) {
-                throw new Error(`Unexpected catalog payload: ${JSON.stringify(catalog)}`);
+              const expected = {
+                "ai-creator-starter-kit": "3.99",
+                "solo-business-os": "4.99",
+                "ai-tool-decision-matrix": "2.99",
+                "all-three-bundle": "8.99"
+              };
+              if (catalog.paymentsEnabled !== false || catalog.products?.length !== 4) {
+                throw new Error("Catalogue payment state or product count is invalid.");
               }
-              console.log("Catalog check passed:", JSON.stringify({ product: starter.id, languages: starter.languages }));
+              for (const [id, proposedPrice] of Object.entries(expected)) {
+                const item = catalog.products.find(product => product.id === id);
+                if (!item || item.status !== "free-beta" || item.price !== null ||
+                    item.proposedPrice !== proposedPrice || item.saleEnabled !== false ||
+                    item.languages?.length !== 12) {
+                  throw new Error(`Invalid safe catalogue entry: ${id}`);
+                }
+                if (id !== "all-three-bundle" && (!item.pages?.fa || !item.pages?.en || !item.pdfs?.fa || !item.pdfs?.en)) {
+                  throw new Error(`Missing localized page/PDF links: ${id}`);
+                }
+              }
+              console.log("Health check passed:", JSON.stringify(health));
+              console.log("Catalogue check passed:", JSON.stringify({
+                products: catalog.products.length,
+                languages: catalog.products[0].languages.length,
+                paymentsEnabled: catalog.paymentsEnabled
+              }));
               process.exit(0);
             } catch (error) {
               lastError = error;
-              console.log(`Health check attempt ${attempt}/10 failed: ${error.message}`);
+              console.log(`Check attempt ${attempt}/10 failed: ${error.message}`);
               await new Promise(resolve => setTimeout(resolve, 3000));
             }
           }
-          console.error("Health check failed:", lastError);
+          console.error("Deployment verification failed:", lastError);
           process.exit(1);
           NODE

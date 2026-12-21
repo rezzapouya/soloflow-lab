@@ -23,6 +23,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Validate Worker JavaScript
+        run: node --check cloudflare/src/index.js
+
       - name: Apply D1 schema
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -36,3 +39,28 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           npx --yes wrangler@4 deploy --config cloudflare/wrangler.toml
+
+      - name: Verify deployed health endpoint
+        run: |
+          node --input-type=module <<'NODE'
+          const endpoint = "https://shiny-firefly-7c15.rezza-pouya.workers.dev/api/health";
+          let lastError;
+          for (let attempt = 1; attempt <= 10; attempt++) {
+            try {
+              const response = await fetch(endpoint, { headers: { "cache-control": "no-cache" } });
+              if (!response.ok) throw new Error(`HTTP ${response.status}`);
+              const body = await response.json();
+              if (body.service !== "SoloFlow Lab API" || body.status !== "scaffold" || body.paymentsEnabled !== false) {
+                throw new Error(`Unexpected health payload: ${JSON.stringify(body)}`);
+              }
+              console.log("Health check passed:", JSON.stringify(body));
+              process.exit(0);
+            } catch (error) {
+              lastError = error;
+              console.log(`Health check attempt ${attempt}/10 failed: ${error.message}`);
+              await new Promise(resolve => setTimeout(resolve, 3000));
+            }
+          }
+          console.error("Health check failed:", lastError);
+          process.exit(1);
+          NODE

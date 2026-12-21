@@ -1,27 +1,29 @@
 # SoloFlow Lab
 
-A responsive static website and digital-product storefront for SoloFlow Lab, focused on practical AI workflows for creators and small teams.
+A responsive static website and digital-resource storefront focused on practical AI workflows for creators and small teams.
 
 ## Live site
 https://rezzapouya.github.io/soloflow-lab/
 
 ## Current status
-- Public-facing home page and digital-kit catalogue.
-- Three initial products are listed as **in development**. They are not for sale and checkout is not active.
+- Public home page, product catalogue, privacy and disclosure pages.
+- **AI Creator Starter Kit** is published as a free beta in English and Persian under `products/`.
+- Solo Business OS and AI Tool Decision Matrix remain in development.
+- Cloudflare Worker exposes `GET /api/health` and `GET /api/catalog`.
+- D1 database schema is prepared for future order records.
+- Checkout, blockchain payment verification, paid-file delivery, analytics, and customer accounts are not active.
 - Contact: rezza.pouya@gmail.com
-- Static hosting through GitHub Pages. No backend, analytics dashboard, payment processing, or automated digital delivery is configured yet.
 
-## Growth and launch checklist
-1. Publish original, useful guides based on research and clearly label hands-on tests versus desk research.
-2. Build focused landing pages for each completed product and language.
-3. Connect a privacy-respecting analytics tool and Google Search Console before reporting actual traffic or search impressions.
-4. Review page titles, descriptions, canonical URLs, sitemap, mobile usability, accessibility and page speed.
-5. Apply to affiliate programs only after checking country eligibility, payout methods and current terms. Clearly disclose approved affiliate links.
-6. Select a payment provider that explicitly supports the business owner's jurisdiction and payout method. Do not collect wallet seed phrases or private keys.
-7. Publish product contents, compatibility, pricing, refund terms and delivery process before accepting payment.
+## Deployment
+GitHub Pages serves the static site. Cloudflare Worker deployment and the post-deploy health check run through GitHub Actions when backend files change.
 
-## Local development
-Open `index.html` in a browser. The site is currently static HTML/CSS and can be deployed through GitHub Pages.
+## Launch checklist
+1. Complete and review product content, translations, compatibility, pricing, and refund terms.
+2. Add privacy-respecting analytics and Search Console only after reviewing provider availability and privacy requirements.
+3. Confirm business and payment-provider eligibility in the operator's jurisdiction.
+4. Implement server-side order creation, independently verified payments, private file storage, and order-bound downloads.
+5. Add rate limiting, abuse controls, audit logs, retention rules, and end-to-end security tests.
+6. Test the complete lifecycle before accepting any payment.
 
 ## Important
-A static storefront does not itself process payments, verify blockchain transactions, deliver paid files securely, or guarantee traffic or revenue. Those features require suitable services and secure server-side integration.
+The receive page is informational only. Never send funds based on a wallet-address display alone. A static site or public API catalogue does not process orders, verify blockchain payments, or deliver paid products. No traffic, sales, or revenue is guaranteed.

@@ -87,3 +87,25 @@ GitHub secret settings: https://github.com/rezzapouya/soloflow-lab/settings/secr
 Cloudflare API tokens: https://dash.cloudflare.com/profile/api-tokens
 
 The R2 bucket must remain private: do not enable public access, a public development URL, or a public custom domain.
+
+
+## Private storage alternative: Backblaze B2
+
+The Worker now supports private object downloads from Backblaze B2 through its S3-compatible API. The integration uses AWS Signature Version 4 and never makes the bucket public. Cloudflare R2 is not required for this storage path.
+
+Backblaze B2's published pricing includes the first 10 GB of storage free, then starts at $6.95/TB/month; egress is free up to 3x average stored data, and there are no minimum file-size or storage-duration fees. See https://www.backblaze.com/cloud-storage/pricing .
+
+### Account-side setup that cannot be performed by repository automation
+
+1. Create/enable a Backblaze account and enable B2 Cloud Storage.
+2. Create a **private** bucket. Do not choose public access.
+3. Create a bucket-scoped application key with read-only access for downloads. If a future upload pipeline is added, create a separate narrowly scoped write key rather than broadening the download key.
+4. Record the S3 endpoint and region shown for that bucket.
+5. Add the two credentials as GitHub Actions repository secrets named `B2_KEY_ID` and `B2_APP_KEY`:
+   https://github.com/rezzapouya/soloflow-lab/settings/secrets/actions
+6. Set `B2_ENDPOINT`, `B2_BUCKET`, and `B2_REGION` in `cloudflare/wrangler.toml` using the exact endpoint, bucket name, and region from the Backblaze console. These are configuration values, not secrets.
+7. Upload paid files only under the `paid/` prefix using a separate secure upload process. Do not put paid assets in the public GitHub Pages repository.
+
+The deploy workflow installs the two credentials as encrypted Worker secrets if both GitHub secrets are present. The Worker reports private storage as configured only when the endpoint, bucket, region, and both credentials are available.
+
+**Important:** Backblaze account creation, any identity/billing verification it requires, bucket creation, and issuing credentials require the account owner. Automation cannot lawfully or securely invent account credentials or accept provider terms on the owner's behalf. Do not send credentials in chat. Until setup is complete, checkout and payments remain disabled.

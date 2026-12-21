@@ -13,8 +13,9 @@ Deployment is managed by GitHub Actions from `.github/workflows/deploy-cloudflar
 ## Current safe operating mode
 
 The Worker is intentionally a scaffold:
-- `GET /api/health` is the only implemented API route.
-- All other `/api/*` routes return HTTP 503.
+- `GET /api/health` reports service health and confirms payments remain disabled.
+- `GET /api/catalog` returns the public, read-only product catalogue and published resource links.
+- Other `/api/*` routes are not available and do not accept orders.
 - `PAYMENTS_ENABLED` is `false`.
 - No order intake, payment verification, or automatic product delivery is active.
 - The public receiving-address page is informational only. It is not a checkout or proof-of-payment system.

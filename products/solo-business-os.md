@@ -84,3 +84,23 @@ Automate only if the process repeats, is documented, has predictable authorized 
 
 ---
 © 2026 SoloFlow Lab. Free beta resource. Educational only; not professional accounting, legal, tax, or compliance advice.
+
+
+## 9. A 90-day operating cadence
+
+| Period | Focus | Required output |
+|---|---|---|
+| Days 1–7 | Establish reality | Active customers, obligations, costs, projects and available hours |
+| Days 8–30 | Stabilize delivery | Document the three most repeated workflows and service boundaries |
+| Days 31–60 | Improve acquisition | Track lead source, response time, qualified rate and reasons lost |
+| Days 61–90 | Remove bottlenecks | Automate one proven repetitive task; review margin and customer outcomes |
+
+## 10. Capacity and pricing check
+
+Hourly floor = (monthly operating costs + owner pay target + tax reserve) / realistic billable hours. Estimate project price as expected delivery hours × hourly floor + direct expenses + risk allowance. This is a planning estimate, not a tax calculation or income guarantee. Compare estimated and actual hours after each project.
+
+## 11. Client onboarding checklist
+
+Confirm scope and exclusions in writing; identify one decision-maker and an approved channel; agree milestones, revision limits and dependencies; collect minimum necessary data; restrict access; document payment milestones and refund/change terms; send a kickoff summary with the next action for both parties.
+
+Companion worksheet: `templates/solo-business-weekly-control.csv`.

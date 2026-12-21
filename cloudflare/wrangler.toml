@@ -11,3 +11,10 @@ database_id = "c6e0c4c1-b49a-4f6b-86ba-ac856edb0748"
 [vars]
 SITE_ORIGIN = "https://rezzapouya.github.io"
 PAYMENTS_ENABLED = "false"
+
+# Backblaze B2 S3-compatible private storage
+# Fill these non-secret values after creating a private B2 bucket.
+[vars]
+B2_ENDPOINT = ""
+B2_BUCKET = ""
+B2_REGION = ""

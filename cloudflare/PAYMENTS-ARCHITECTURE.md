@@ -80,6 +80,10 @@ Prices are one-time, identical on TRC20 and ERC20, and denominated in USDT. The 
 
 **Do not display these as purchasable prices or accept funds yet.** The current product files are still marked free beta and are publicly accessible. Before charging, move paid deliverables to private storage, implement secure order-specific deposits and chain verification, complete legal/provider eligibility review, and pass the go-live gates below.
 
+## Paid product fulfilment status
+
+The existing free-beta files and PDFs are publicly reachable from GitHub Pages. They must not be relabelled as paid or used as paid-download targets. Paid editions need materially expanded content, editable worksheets/templates, versioned release files, and a private R2 bucket with no public listing. Only the Worker should issue short-lived signed downloads after an order reaches `fulfilled`. No R2 public development URL should be exposed in the browser or product catalogue.
+
 ## Go-live gates
 
 Do not set `PAYMENTS_ENABLED=true` until all are true:

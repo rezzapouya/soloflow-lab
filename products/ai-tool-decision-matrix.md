@@ -106,3 +106,21 @@ Re-evaluate when price, terms, data practices, capabilities, regional availabili
 
 ---
 © 2026 SoloFlow Lab. Free beta resource. Vendor-neutral educational framework. Verify current provider terms. Not legal, security, or procurement advice.
+
+
+## 10. Copy-ready evaluation worksheet
+
+Test at least one typical task, one complex task, one ambiguous instruction, one known factual question and one privacy-sensitive simulation using synthetic data. Record expected output, observed result, time, correction effort and pass/fail.
+
+## 11. Worked example: meeting-notes assistant
+
+Hard gates: approved data processing, access control, deletion policy and no unapproved model training on meeting content. Test five synthetic transcripts with action items, disagreement, dates and ambiguous ownership. Check factual accuracy, separation of decisions from suggestions, and whether uncertainty is flagged. Pilot only if all hard gates pass and review time measurably improves.
+
+## 12. Decision thresholds
+
+- Adopt: score 80+ and all critical gates pass.
+- Pilot: 70–79, no critical gate fails, with an owner and review date.
+- Investigate: 55–69 or an important evidence gap.
+- Reject: below 55, any critical gate fails, or no meaningful advantage.
+
+Companion worksheet: `templates/ai-tool-evaluation-scorecard.csv`.

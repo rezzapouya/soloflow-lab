@@ -1,5 +1,5 @@
 # SoloFlow Lab website starter
-A responsive, static website prototype for an English-language editorial site about practical AI workflows for independent creators and small teams.
+A responsive, static website for SoloFlow Lab, an independent editorial brand about practical AI workflows for creators and small teams.
 
 ## Preview
 Open `index.html` in a browser.

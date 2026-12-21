@@ -1,35 +1,46 @@
-# SoloFlow Lab Cloudflare backend scaffold
+# SoloFlow Lab Cloudflare backend
 
-This folder is a **non-payment scaffold**. It does not accept orders, verify transfers, or deliver files. The Worker intentionally fails closed until the remaining launch requirements are completed.
+## Current deployment
 
-## 1. Create the Cloudflare resources
+- Worker: `shiny-firefly-7c15`
+- Public endpoint: `https://shiny-firefly-7c15.rezza-pouya.workers.dev`
+- D1 database: `soloflow-lab-orders`
+- D1 binding: `DB`
+- Public health check: `/api/health`
 
-1. Sign in to the Cloudflare account in your own browser.
-2. Open **Workers & Pages** and create a Worker named `soloflow-lab-api`.
-3. Create a D1 database named `soloflow-lab-orders`.
-4. In the D1 console, run the SQL from `cloudflare/schema.sql`.
-5. Copy the D1 database ID into `cloudflare/wrangler.toml`, replacing the placeholder.
-6. Deploy the Worker from this folder using Wrangler, or connect the GitHub repository in the Cloudflare dashboard and set the Worker root directory to `cloudflare`.
+Deployment is managed by GitHub Actions from `.github/workflows/deploy-cloudflare.yml`. Pushes to `main` that change `cloudflare/**` or the deployment workflow run JavaScript syntax validation, apply the D1 schema, deploy the Worker, and verify the live health endpoint.
 
-## 2. Required launch work (not yet implemented)
+## Current safe operating mode
 
-- Confirm that the account, Cloudflare services, blockchain data providers, and any payout/payment providers may lawfully serve the operator's country and intended business activity. Do not bypass geographic or sanctions restrictions.
-- Publish a completed product catalogue with stable product IDs, exact prices, currencies, refund terms, and tested downloadable files.
-- Implement independent TRC20 and ERC20 USDT transaction verification. Verification must check the canonical token contract, recipient, exact amount, chain, successful receipt, required confirmations, and replay/duplicate transaction prevention. Never trust a customer-provided screenshot or a client-side success flag.
-- Use server-side secrets for provider API keys. Add them through Cloudflare **Worker Settings → Variables and Secrets**. Never commit secrets or wallet recovery phrases to GitHub.
-- Store paid files in private object storage and issue short-lived, single-purpose download links only after server-side verification.
-- Add rate limits, abuse controls, audit events, privacy/retention rules, support contact, and end-to-end tests including wrong-network and duplicate-transaction cases.
+The Worker is intentionally a scaffold:
+- `GET /api/health` is the only implemented API route.
+- All other `/api/*` routes return HTTP 503.
+- `PAYMENTS_ENABLED` is `false`.
+- No order intake, payment verification, or automatic product delivery is active.
+- The public receiving-address page is informational only. It is not a checkout or proof-of-payment system.
 
-## 3. Safe current status
+Do not ask customers to send funds for a product until checkout, server-side payment verification, and delivery have been implemented and tested end to end.
 
-The Worker currently exposes only `GET /api/health`. All other `/api/*` routes return HTTP 503. This is intentional. No customer payment should be sent based on this scaffold.
+## Requirements before accepting payments
 
-## 4. Deployment validation
+1. Confirm that the operator's country, Cloudflare account, data providers, and intended business activity are eligible under applicable laws and provider terms. Do not bypass geographic, sanctions, or identity restrictions.
+2. Publish finished products with stable IDs, exact prices, supported languages, tested files, refund terms, and support information.
+3. Implement independent TRC20 and ERC20 USDT verification. Check the canonical token contract, destination wallet, exact amount, chain, successful transaction receipt, required confirmations, and duplicate/replay prevention. Never trust screenshots or client-side payment claims.
+4. Keep provider credentials in Cloudflare Worker secrets. Never commit API keys, wallet recovery phrases, or private keys to GitHub.
+5. Store paid files in private object storage. Issue short-lived, order-bound download links only after server-side payment verification.
+6. Add rate limiting, abuse controls, audit logging, privacy and retention rules, and end-to-end tests for wrong-network, underpayment, overpayment, reorgs, and duplicate transaction hashes.
+7. Test the complete purchase and delivery lifecycle in a safe test environment before enabling any live payment feature.
 
-After deployment, open:
+## Deployment and health check
 
-`https://YOUR-WORKER-SUBDOMAIN.workers.dev/api/health`
+GitHub Actions runs the health check after every deployment. The expected response is JSON containing:
 
-Expected response includes `"status":"scaffold"` and `"paymentsEnabled":false`.
+```json
+{
+  "service": "SoloFlow Lab API",
+  "status": "scaffold",
+  "paymentsEnabled": false
+}
+```
 
-Do not change that flag or enable checkout until every launch requirement above is implemented and tested. A public wallet address alone is not a secure payment checkout system.
+The health check is not a payment readiness check. Keep payments disabled until every requirement above is complete.

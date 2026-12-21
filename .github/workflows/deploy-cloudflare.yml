@@ -54,6 +54,14 @@ jobs:
                 throw new Error(`Unexpected health payload: ${JSON.stringify(body)}`);
               }
               console.log("Health check passed:", JSON.stringify(body));
+              const catalogResponse = await fetch("https://shiny-firefly-7c15.rezza-pouya.workers.dev/api/catalog", { headers: { "cache-control": "no-cache" } });
+              if (!catalogResponse.ok) throw new Error(`Catalog HTTP ${catalogResponse.status}`);
+              const catalog = await catalogResponse.json();
+              const starter = catalog.products?.find(product => product.id === "ai-creator-starter-kit");
+              if (!starter || starter.status !== "free-beta" || !starter.files?.en || !starter.files?.fa) {
+                throw new Error(`Unexpected catalog payload: ${JSON.stringify(catalog)}`);
+              }
+              console.log("Catalog check passed:", JSON.stringify({ product: starter.id, languages: starter.languages }));
               process.exit(0);
             } catch (error) {
               lastError = error;

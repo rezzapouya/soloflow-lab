@@ -1,0 +1,36 @@
+name: Enhance multilingual SEO
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/seo-enhance.cjs'
+      - '.github/workflows/seo-enhance.yml'
+permissions:
+  contents: write
+concurrency:
+  group: soloflow-seo-enhance
+  cancel-in-progress: true
+jobs:
+  enhance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Add multilingual SEO and social metadata
+        run: node scripts/seo-enhance.cjs
+      - name: Commit SEO improvements
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add '*.html' manifest.webmanifest favicon.svg
+          if git diff --cached --quiet; then
+            echo "SEO metadata is already current."
+          else
+            git commit -m "Improve multilingual SEO, social previews and site metadata"
+            git pull --rebase origin main
+            git push
+          fi

@@ -56,17 +56,17 @@ async function sha256Hex(value) {
 }
 
 async function servePrivateDownload(request, env, headers) {
+  const url = new URL(request.url);
+  const token = url.searchParams.get("token") || "";
+  if (!/^[a-f0-9]{64}$/i.test(token)) {
+    return json({ error: "A valid download token is required." }, 400, headers);
+  }
+
   if (!env.PREMIUM_ASSETS) {
     return json({ error: "Private delivery storage is not configured." }, 503, headers);
   }
   if (!env.DB) {
     return json({ error: "Order storage is not configured." }, 503, headers);
-  }
-
-  const url = new URL(request.url);
-  const token = url.searchParams.get("token") || "";
-  if (!/^[a-f0-9]{64}$/i.test(token)) {
-    return json({ error: "A valid download token is required." }, 400, headers);
   }
 
   const tokenHash = await sha256Hex(token.toLowerCase());

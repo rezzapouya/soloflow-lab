@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Practical AI workflows, honest tool comparisons, and smarter systems for independent creators and small teams.">
+<meta name="theme-color" content="#0b1020">
+<title>SoloFlow Lab | Make AI Work for You</title>
+<style>
+:root{--bg:#0b1020;--panel:#111a30;--panel2:#17233d;--text:#f4f7ff;--muted:#a9b5cc;--line:#263451;--blue:#77a7ff;--mint:#78e3c2;--purple:#b7a0ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#24345e 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+header{position:sticky;top:0;z-index:5;background:#0b1020e8;backdrop-filter:blur(16px);border-bottom:1px solid #263451}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.4px}.mark{width:37px;height:37px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--mint));display:grid;place-items:center;color:#0b1020;font-weight:900}.links{display:flex;gap:25px;color:var(--muted);font-size:14px}.links a:hover{color:white}.navbtn,.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border-radius:12px;background:linear-gradient(120deg,var(--blue),var(--mint));color:#081321;font-weight:800;font-size:14px}
+.hero{padding:90px 0 74px;display:grid;grid-template-columns:1.15fr .85fr;gap:50px;align-items:center}.eyebrow{display:inline-flex;gap:8px;align-items:center;color:var(--mint);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint)}h1{font-size:clamp(42px,6vw,70px);line-height:1.04;letter-spacing:-3px;margin:20px 0}h1 span{background:linear-gradient(100deg,var(--blue),var(--mint));color:transparent;background-clip:text}.lead{color:var(--muted);font-size:18px;max-width:590px}.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:28px}.btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}.visual{border:1px solid #334466;border-radius:25px;background:linear-gradient(145deg,#172746,#10182b);padding:24px;box-shadow:0 30px 90px #0006}.visual-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.orb{height:180px;margin:22px 0;border-radius:18px;background:radial-gradient(circle at 50% 45%,#8debd0 0,#527ec9 22%,#25365d 48%,#121b31 75%);display:grid;place-items:center}.orb span{font-size:56px;filter:drop-shadow(0 10px 24px #0008)}.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mini{background:#ffffff0b;border:1px solid #ffffff12;border-radius:12px;padding:12px}.mini b{display:block;font-size:17px}.mini small{color:var(--muted);font-size:11px}
+section{padding:66px 0}.section-head{max-width:650px;margin-bottom:28px}.kicker{color:var(--mint);font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}h2{font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-1.3px;margin:10px 0 12px}.sub{color:var(--muted);margin:0}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.card{background:linear-gradient(155deg,#15223b,#10182a);border:1px solid var(--line);border-radius:18px;padding:23px}.icon{width:42px;height:42px;border-radius:13px;background:#8eb4ff1c;display:grid;place-items:center;font-size:20px;margin-bottom:16px}.card h3{margin:0 0 8px;font-size:19px}.card p{margin:0;color:var(--muted);font-size:14px}.tag{display:inline-block;margin-top:17px;color:var(--mint);font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+.feature{display:grid;grid-template-columns:1fr 1fr;gap:18px}.feature .card{padding:28px}.steps{counter-reset:step}.step{display:flex;gap:14px;margin:19px 0}.num{flex:0 0 30px;height:30px;border-radius:50%;background:#83b0ff22;color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:13px}.step p{margin:0;color:var(--muted);font-size:14px}.step b{color:var(--text)}
+.article{display:flex;flex-direction:column;min-height:230px}.article .meta{color:var(--mint);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.article h3{font-size:21px;line-height:1.25;margin:12px 0}.article a{margin-top:auto;color:var(--blue);font-size:13px;font-weight:800}
+.cta{border:1px solid #3c557d;border-radius:22px;padding:36px;background:radial-gradient(ellipse at 90% 10%,#34507c66,transparent 50%),#111c32;display:flex;align-items:center;justify-content:space-between;gap:30px}.cta p{color:var(--muted);margin:8px 0 0}
+footer{border-top:1px solid var(--line);padding:35px 0 45px;color:var(--muted);font-size:13px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footlinks{display:flex;gap:18px;flex-wrap:wrap}.notice{font-size:12px;color:#8593ad;max-width:850px;margin-top:22px}
+@media(max-width:800px){.hero{grid-template-columns:1fr;padding:64px 0 45px;gap:35px}.cards{grid-template-columns:1fr 1fr}.feature{grid-template-columns:1fr}.links{display:none}.cta{align-items:flex-start;flex-direction:column}}
+@media(max-width:540px){.cards{grid-template-columns:1fr}.wrap{width:min(100% - 30px,1120px)}h1{letter-spacing:-2px}.mini-grid{grid-template-columns:1fr 1fr 1fr}.navbtn{padding:9px 11px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="#"><span class="mark">S</span><span>SoloFlow <span style="color:var(--mint)">Lab</span></span></a>
+<nav class="links"><a href="#mission">Our approach</a><a href="#playbook">Playbook</a><a href="#guides">Guides</a><a href="#about">About</a></nav>
+<a class="navbtn" href="#guides">Explore the lab ↗</a>
+</div></header>
+<main>
+<div class="wrap hero">
+<div><div class="eyebrow"><span class="dot"></span> A smarter way to work</div>
+<h1>Make AI work<br><span>for your flow.</span></h1>
+<p class="lead">Practical AI tools, clear workflows, and honest guidance for independent creators and small teams who want to do meaningful work with less busywork.</p>
+<div class="actions"><a class="btn" href="#playbook">Explore the playbook ↗</a><a class="btn secondary" href="#mission">What we believe</a></div>
+<p style="color:#7f8ca6;font-size:12px;margin-top:20px">Independent research. Human-first workflows. No hype required.</p>
+</div>
+<div class="visual"><div class="visual-top"><span>THE SOLOFLOW SYSTEM</span><span>01 / 04</span></div><div class="orb"><span>✳</span></div><div class="mini-grid"><div class="mini"><b>Discover</b><small>Find the right tool</small></div><div class="mini"><b>Build</b><small>Create a workflow</small></div><div class="mini"><b>Grow</b><small>Make time count</small></div></div></div>
+</div>
+<section id="mission"><div class="wrap"><div class="section-head"><div class="kicker">The mission</div><h2>Less tool-chasing.<br>More work that matters.</h2><p class="sub">The AI landscape moves quickly. We turn the noise into useful decisions: what a tool does, who it helps, what it costs, and where it fits in a real workflow.</p></div>
+<div class="cards">
+<div class="card"><div class="icon">⌕</div><h3>Find your fit</h3><p>Understand tools by task and use case, not by hype or endless feature lists.</p><span class="tag">Tool discovery</span></div>
+<div class="card"><div class="icon">⌘</div><h3>Connect the steps</h3><p>Build repeatable systems for research, writing, design, video, and everyday operations.</p><span class="tag">Practical workflows</span></div>
+<div class="card"><div class="icon">↗</div><h3>Grow sustainably</h3><p>Spend more energy creating, serving customers, and improving the work that earns trust.</p><span class="tag">Creator growth</span></div>
+</div></div></section>
+<section id="playbook"><div class="wrap"><div class="section-head"><div class="kicker">Our playbook</div><h2>Useful before impressive.</h2><p class="sub">Every guide should help you make a decision or complete a task. That is the standard.</p></div>
+<div class="feature">
+<div class="card"><h3>How we evaluate a tool</h3><div class="steps">
+<div class="step"><span class="num">1</span><p><b>Use case first.</b><br>Who is it for, and what specific problem does it solve?</p></div>
+<div class="step"><span class="num">2</span><p><b>Real-world testing.</b><br>Check output quality, ease of use, limits, and reliability.</p></div>
+<div class="step"><span class="num">3</span><p><b>Total cost.</b><br>Compare free plans, paid tiers, usage caps, and hidden friction.</p></div>
+<div class="step"><span class="num">4</span><p><b>Clear verdict.</b><br>Explain who should use it, who should skip it, and why.</p></div>
+</div></div>
+<div class="card"><div class="kicker">Editorial promise</div><h3>Trust is the product.</h3><p>We will distinguish hands-on testing from desk research, keep pricing details dated, disclose commercial relationships, and update guides when products change. We do not accept payment for a positive verdict.</p><p style="margin-top:16px;color:var(--mint);font-weight:700">Useful advice beats loud recommendations.</p></div>
+</div></div></section>
+<section id="guides"><div class="wrap"><div class="section-head"><div class="kicker">Start here</div><h2>The first field guides.</h2><p class="sub">Our editorial roadmap begins with practical questions creators and small teams actually face.</p></div>
+<div class="cards">
+<article class="card article"><div class="meta">Workflow · Beginner</div><h3>Build a simple AI content workflow without adding ten new apps</h3><p>Map the steps from idea to publish, then choose tools only where they remove a real bottleneck.</p><a href="mailto:hello@soloflowlab.example?subject=Guide%20request">Request this guide →</a></article>
+<article class="card article"><div class="meta">Tool research · Comparison</div><h3>Free vs. paid AI tools: what should a solo creator pay for?</h3><p>A decision framework for judging limits, output quality, privacy, and the value of an upgrade.</p><a href="mailto:hello@soloflowlab.example?subject=Guide%20request">Request this guide →</a></article>
+<article class="card article"><div class="meta">Automation · Practical</div><h3>Five repetitive creator tasks worth automating first</h3><p>Start with low-risk, high-frequency tasks and keep human review where quality matters.</p><a href="mailto:hello@soloflowlab.example?subject=Guide%20request">Request this guide →</a></article>
+</div></div></section>
+<section id="about"><div class="wrap"><div class="cta"><div><div class="kicker">Built for independent minds</div><h2 style="margin-bottom:0">Make room for your best work.</h2><p>SoloFlow Lab is an independent learning project focused on practical AI for creators and small teams.</p></div><a class="btn" href="mailto:hello@soloflowlab.example">Get in touch ↗</a></div></div></section>
+</main>
+<footer><div class="wrap"><div class="foot"><a class="brand" href="#"><span class="mark">S</span><span>SoloFlow Lab</span></a><div class="footlinks"><a href="disclosure.html">Affiliate disclosure</a><a href="privacy.html">Privacy</a><a href="about.html">About</a></div><span>© 2026 SoloFlow Lab</span></div>
+<p class="notice">Transparency note: Some future articles may contain affiliate links. If you buy through those links, we may earn a commission at no additional cost to you. We will clearly label those links. This prototype does not currently contain paid placements or active affiliate links.</p>
+</div></footer>
+</body></html>

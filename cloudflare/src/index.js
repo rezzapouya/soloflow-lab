@@ -266,3 +266,5 @@ export default {
     return new Response("Not found", { status: 404, headers });
   }
 };
+
+// Product catalogue copy and limited free-preview mode are verified in the deploy workflow.

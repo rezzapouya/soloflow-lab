@@ -1,0 +1,80 @@
+# SoloFlow Lab direct USDT checkout design
+
+## Scope
+
+The intended payment methods are exclusively:
+- USDT on TRON using TRC20.
+- USDT on Ethereum using ERC20.
+
+No fiat checkout, BEP20, other tokens, or other networks are in scope.
+
+This document is an implementation plan, not a live payment service. Checkout and payment acceptance must remain disabled until legal/provider eligibility, pricing, independent chain verification, secure fulfilment, and end-to-end tests are complete.
+
+## Important limitation of the current wallet setup
+
+The current receive page displays one shared address per chain. A shared address is not a safe order identifier. TRON and Ethereum USDT transfers do not provide a general-purpose invoice memo that can reliably identify a customer order. Matching only by amount and timestamp can misattribute concurrent or repeated transfers.
+
+Preferred production design:
+1. Create a dedicated receiving-wallet setup with a pool of unique deposit addresses for each supported chain.
+2. Derive deposit addresses from an offline-controlled HD wallet. Keep seed phrases and private keys offline; never upload them to GitHub, Cloudflare, or ChatGPT. A read-only derivation configuration may be used by the Worker only if its security and privacy implications are reviewed.
+3. Bind one deposit address to one order and one chain. Never reuse an address while an order is pending or unresolved.
+4. Verify transfers server-side against the canonical USDT contract for the selected chain, exact destination, exact amount, successful execution, and chain finality/confirmation policy.
+5. Enforce unique transaction hashes and idempotent state transitions in D1. Reject wrong-token, wrong-network, underpaid, overpaid, failed, replaced, duplicate, and stale transactions into a review path.
+6. Store paid deliverables in private object storage, not public GitHub Pages. Issue short-lived, order-bound download tokens only after payment is verified.
+7. Reconcile and sweep funds to the operator's treasury wallet using a separately reviewed operational process.
+
+If unique per-order addresses are not available, a shared-wallet/unique-amount fallback must be treated as higher risk and must not be enabled without explicit design review, concurrency controls, expiry handling, and manual exception handling.
+
+## Chain verification
+
+### TRC20
+- Query a trusted TRON data provider from the Worker, not from the customer's browser.
+- Filter by the official USDT TRON contract, exact destination, exact integer token amount, and a confirmed transaction.
+- Treat provider data as untrusted until transaction and block details are cross-checked.
+- Keep provider API credentials in Worker secrets.
+
+### ERC20
+- Query a trusted Ethereum data provider from the Worker.
+- Filter by the official USDT Ethereum contract, exact destination, exact integer token amount, successful transaction receipt, and a confirmation threshold.
+- Check chain ID 1 and reject lookalike token contracts.
+- Keep provider API credentials in Worker secrets.
+
+The final contract addresses, API providers, confirmation thresholds, rate limits, and outage/fallback behavior must be pinned and tested before production.
+
+## Order lifecycle
+
+`created -> awaiting_payment -> confirming -> paid -> fulfilled`
+
+Exception states:
+- `expired`: invoice window elapsed without a qualifying transfer.
+- `review`: underpayment, overpayment, wrong token/network, duplicate, provider disagreement, or other anomaly.
+- `cancelled`: cancelled before payment.
+- `refunded`: only after an independently verified refund transaction and operator review.
+
+Never mark an order paid based on a screenshot, pasted transaction hash alone, browser callback, or unverified webhook.
+
+## Security controls
+
+- Server-side product IDs and prices only; never trust client-supplied amounts.
+- Cryptographically random order IDs and download tokens.
+- Database uniqueness for transaction hashes and deposit-address assignments.
+- Atomic/idempotent payment transitions.
+- Strict request schemas, body-size limits, CORS allowlist, rate limiting, abuse controls, and audit events.
+- No public listing of orders or customer information.
+- No private keys, seed phrases, or wallet recovery data in application secrets.
+- Private file storage and short-lived download URLs.
+- Privacy notice, data minimization, retention schedule, refund policy, and incident process.
+
+## Go-live gates
+
+Do not set `PAYMENTS_ENABLED=true` until all are true:
+1. The operator confirms the business activity and crypto collection are lawful and permitted for the actual operating jurisdiction and customer markets. No geographic or sanctions restrictions may be bypassed.
+2. Product prices in USDT and refund/cancellation rules are approved.
+3. Unique deposit-address strategy and custody/reconciliation process are approved.
+4. Provider access and API secrets are configured securely.
+5. D1 migrations, payment verification, private delivery, and audit controls are deployed.
+6. Automated tests cover wrong chain/token, failed transactions, confirmations, under/overpayment, duplicate/replay, concurrent orders, provider outage, expired invoices, and download-token abuse.
+7. A full test on each chain is completed with small test transfers and no customer funds at risk.
+8. The operator explicitly authorizes live activation after reviewing the test evidence.
+
+Until then, the public wallet page is informational only and must clearly say not to send funds.

@@ -82,7 +82,7 @@ Prices are one-time, identical on TRC20 and ERC20, and denominated in USDT. The 
 
 ## Paid product fulfilment status
 
-The existing free-beta files and PDFs are publicly reachable from GitHub Pages. They must not be relabelled as paid or used as paid-download targets. Paid editions need materially expanded content, editable worksheets/templates, versioned release files, and a private R2 bucket with no public listing. Only the Worker should issue short-lived signed downloads after an order reaches `fulfilled`. No R2 public development URL should be exposed in the browser or product catalogue.
+The existing free-beta files and PDFs are publicly reachable from GitHub Pages. They must not be relabelled as paid or used as paid-download targets. Paid editions need materially expanded content, editable worksheets/templates, versioned release files, and private object storage through either a private Cloudflare R2 bucket or the supported private Backblaze B2 S3-compatible path. Neither storage provider may be public. Only the Worker should issue short-lived signed downloads after an order reaches `fulfilled`. No R2 public development URL should be exposed in the browser or product catalogue.
 
 ## Go-live gates
 
@@ -106,7 +106,7 @@ The deployed `GET /api/catalog` endpoint exposes the three individual kits and t
 
 ## Private download endpoint implementation
 
-The Worker now has a guarded `GET /api/download?token=...` route. It accepts only a 64-character hexadecimal bearer token, hashes it with SHA-256, looks up the grant in D1, requires the related order to be `fulfilled`, checks expiry and the maximum download count, fetches the object only from the private `PREMIUM_ASSETS` R2 binding, and atomically consumes a download slot. The database stores only the token hash, never the bearer token. Responses are marked private/no-store and force attachment download.
+The Worker now has a guarded `GET /api/download?token=...` route. It accepts only a 64-character hexadecimal bearer token, hashes it with SHA-256, looks up the grant in D1, requires the related order to be `fulfilled`, checks expiry and the maximum download count, fetches the object from the private `PREMIUM_ASSETS` R2 binding or the configured private Backblaze B2 S3-compatible endpoint, and atomically consumes a download slot. The database stores only the token hash, never the bearer token. Responses are marked private/no-store and force attachment download.
 
 The `download_tokens` table is added idempotently to the D1 schema. Tokens are not issued by any public route, and there is still no order-creation or payment-verification route. A future trusted payment-fulfilment service must generate 32 cryptographically random bytes, store only the SHA-256 hash alongside an allowlisted `paid/<language>/<sku>.pdf` object key, expiry, and download limit, and issue the raw token to the customer once. The endpoint must remain unused until real private assets are uploaded and payment verification is complete.
 

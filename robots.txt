@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rezzapouya.github.io/soloflow-lab/sitemap.xml

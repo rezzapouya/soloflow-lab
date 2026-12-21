@@ -99,8 +99,8 @@ jobs:
               const healthResponse = await fetch(`${base}/api/health`, { headers: { "cache-control": "no-cache" } });
               if (!healthResponse.ok) throw new Error(`Health HTTP ${healthResponse.status}`);
               const health = await healthResponse.json();
-              if (health.service !== "SoloFlow Lab API" || health.status !== "scaffold" ||
-                  health.paymentsEnabled !== false || health.checkoutAvailable !== false ||
+              if (health.service !== "SoloFlow Lab API" || health.status !== "operational_limited" ||
+                  health.paymentsEnabled !== false || health.checkoutAvailable !== false || health.salesMode !== "free-preview" ||
                   health.privateStorageConfigured !== false) {
                 throw new Error(`Unexpected health payload: ${JSON.stringify(health)}`);
               }

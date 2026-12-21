@@ -18,6 +18,19 @@ SoloFlow Lab's intended payment methods are **USDT only**:
 
 There is no fiat checkout. BEP20, other networks, and other tokens are not supported.
 
+## Draft introductory pricing (not for sale)
+
+The proposed one-time prices are:
+
+| Product | Proposed price |
+|---|---:|
+| AI Creator Starter Kit | 3.99 USDT |
+| Solo Business OS | 4.99 USDT |
+| AI Tool Decision Matrix | 2.99 USDT |
+| All-three bundle | 8.99 USDT |
+
+These are planning values only. The API catalogue may expose them as `proposedPrice`; the actual `price` remains null and `saleEnabled` remains false. No checkout or payment request is enabled. All products remain free-beta until private paid editions and secure delivery are ready.
+
 ## Current safe operating mode
 
 The Worker is intentionally a scaffold:

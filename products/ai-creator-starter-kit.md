@@ -105,3 +105,27 @@ Record the date range, source, and measurement method. Do not invent traffic, co
 
 ---
 © 2026 SoloFlow Lab. Free beta resource. You may adapt this worksheet for your own projects. Do not resell this file as a standalone product or imply SoloFlow Lab endorses your work.
+
+
+## 9. The 14-day publishing sprint
+
+| Days | Work | Definition of done |
+|---|---|---|
+| 1–2 | Gather five audience questions and choose one | One reader, one problem, one promise |
+| 3 | Collect evidence | Three credible sources or labelled first-hand observations |
+| 4 | Outline | Every section answers a reader question |
+| 5–6 | Draft and add a worked example | Complete draft with limits and example |
+| 7–8 | Fact-check and edit | Claim log complete; unsupported claims removed |
+| 9–10 | Repurpose | Email, short post and short-video outline |
+| 11–12 | Prepare and publish | Rights checked, links tested, one useful next step |
+| 13–14 | Distribute and review | Baseline, feedback and next update recorded |
+
+## 10. Worked example
+
+Vague topic: “AI for small businesses.” Better brief: “Help a solo consultant decide whether to automate incoming enquiry sorting, using a 30-minute test and a privacy gate.” Define the audience, promise, evidence, human-review boundary and success measure before drafting. Do not automate rejection of people; a human reviews every suggested category.
+
+## 11. Editorial scorecard
+
+Score audience fit, evidence, practical value, originality and clarity from 0–2 each. Publish at 8/10 or above only when no high-impact claim is unsupported. A low score is an editing guide, not a reason to pad the content.
+
+Companion worksheet: `templates/content-production-tracker.csv`.

@@ -77,3 +77,13 @@ The health check is not a payment readiness check. Keep payments disabled until 
 The Worker catalogue lists English, Persian, Chinese, Spanish, Portuguese, German, Japanese, Korean, Hindi, Arabic, French, and Russian. Each individual kit exposes a localized HTML page and PDF link for each language. The bundle exposes the corresponding language hub and combined PDF. These are currently free-beta public resources, not paid files.
 
 The API intentionally has no order-creation or payment-verification route. Its health endpoint must continue to report `paymentsEnabled: false` and `checkoutAvailable: false`. Deployment checks enforce these safe defaults, the four catalogue entries, all 12 languages, and draft-only prices.
+
+
+## R2 deployment permission
+
+The deployment workflow provisions the private bucket `soloflow-lab-private-assets` and binds it only to the Worker. The current `CLOUDFLARE_API_TOKEN` failed the R2 bucket API with authentication error 10000. Add the Cloudflare account permission group **Workers R2 Storage Write** to the existing deployment token (retain its existing Worker and D1 permissions), then replace the GitHub Actions secret `CLOUDFLARE_API_TOKEN` with the newly issued token. This permission is required for bucket creation/listing and object management. Do not paste the token into chat or commit it to the repository.
+
+GitHub secret settings: https://github.com/rezzapouya/soloflow-lab/settings/secrets/actions
+Cloudflare API tokens: https://dash.cloudflare.com/profile/api-tokens
+
+The R2 bucket must remain private: do not enable public access, a public development URL, or a public custom domain.

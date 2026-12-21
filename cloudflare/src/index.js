@@ -23,7 +23,9 @@ const catalog = [
     description: "A human-reviewed workflow, reusable prompts, quality checklist, and weekly publishing planner.",
     status: "free-beta",
     price: null,
-    currency: null,
+    proposedPrice: "3.99",
+    currency: "USDT",
+    saleEnabled: false,
     languages: ["en", "fa"],
     files: {
       en: "https://rezzapouya.github.io/soloflow-lab/products/ai-creator-starter-kit.md",
@@ -36,7 +38,9 @@ const catalog = [
     description: "A lightweight operating system for weekly planning, projects, customer pipeline, procedures, and reviews.",
     status: "free-beta",
     price: null,
-    currency: null,
+    proposedPrice: "4.99",
+    currency: "USDT",
+    saleEnabled: false,
     languages: ["en", "fa"],
     files: {
       en: "https://rezzapouya.github.io/soloflow-lab/products/solo-business-os.md",
@@ -49,7 +53,9 @@ const catalog = [
     description: "A weighted, vendor-neutral framework for comparing AI tools by task fit, quality, privacy, reliability, and cost.",
     status: "free-beta",
     price: null,
-    currency: null,
+    proposedPrice: "2.99",
+    currency: "USDT",
+    saleEnabled: false,
     languages: ["en", "fa"],
     files: {
       en: "https://rezzapouya.github.io/soloflow-lab/products/ai-tool-decision-matrix.md",

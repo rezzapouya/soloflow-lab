@@ -50,6 +50,77 @@ function product({ id, name, description, slug, proposedPrice }) {
   };
 }
 
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function servePrivateDownload(request, env, headers) {
+  if (!env.PREMIUM_ASSETS) {
+    return json({ error: "Private delivery storage is not configured." }, 503, headers);
+  }
+  if (!env.DB) {
+    return json({ error: "Order storage is not configured." }, 503, headers);
+  }
+
+  const url = new URL(request.url);
+  const token = url.searchParams.get("token") || "";
+  if (!/^[a-f0-9]{64}$/i.test(token)) {
+    return json({ error: "A valid download token is required." }, 400, headers);
+  }
+
+  const tokenHash = await sha256Hex(token.toLowerCase());
+  const row = await env.DB.prepare(
+    `SELECT dt.object_key, dt.expires_at, dt.download_count, dt.max_downloads
+       FROM download_tokens dt
+       JOIN orders o ON o.id = dt.order_id
+      WHERE dt.token_hash = ? AND o.status = 'fulfilled'
+      LIMIT 1`
+  ).bind(tokenHash).first();
+
+  if (!row) return json({ error: "Download token is invalid or unavailable." }, 404, headers);
+
+  const now = Math.floor(Date.now() / 1000);
+  if (Number(row.expires_at) <= now || Number(row.download_count) >= Number(row.max_downloads)) {
+    return json({ error: "Download token has expired or reached its download limit." }, 410, headers);
+  }
+
+  const objectKey = String(row.object_key || "");
+  if (!objectKey.startsWith("paid/") || objectKey.includes("..") || objectKey.includes("\\\\") || objectKey.length > 240) {
+    return json({ error: "Stored asset reference is invalid." }, 500, headers);
+  }
+
+  const object = await env.PREMIUM_ASSETS.get(objectKey);
+  if (!object) return json({ error: "The private product file is not available yet." }, 404, headers);
+
+  const consumed = await env.DB.prepare(
+    `UPDATE download_tokens
+        SET download_count = download_count + 1
+      WHERE token_hash = ?
+        AND expires_at > ?
+        AND download_count < max_downloads
+        AND EXISTS (
+          SELECT 1 FROM orders
+           WHERE orders.id = download_tokens.order_id
+             AND orders.status = 'fulfilled'
+        )
+      RETURNING download_count`
+  ).bind(tokenHash, now).first();
+
+  if (!consumed) return json({ error: "Download token has expired or reached its download limit." }, 410, headers);
+
+  const filename = objectKey.split("/").pop().replace(/[^a-zA-Z0-9._-]/g, "_");
+  const responseHeaders = new Headers(headers);
+  responseHeaders.set("content-type", object.httpMetadata?.contentType || "application/octet-stream");
+  responseHeaders.set("content-disposition", `attachment; filename="${filename}"`);
+  responseHeaders.set("content-length", String(object.size));
+  responseHeaders.set("cache-control", "private, no-store, max-age=0");
+  responseHeaders.set("pragma", "no-cache");
+  responseHeaders.set("x-content-type-options", "nosniff");
+  responseHeaders.set("content-security-policy", "sandbox");
+  return new Response(object.body, { status: 200, headers: responseHeaders });
+}
+
 const catalog = [
   product({
     id: "ai-creator-starter-kit",
@@ -100,8 +171,13 @@ export default {
         service: "SoloFlow Lab API",
         status: "scaffold",
         paymentsEnabled: false,
-        checkoutAvailable: false
+        checkoutAvailable: false,
+        privateStorageConfigured: Boolean(env.PREMIUM_ASSETS)
       }, 200, headers);
+    }
+
+    if (url.pathname === "/api/download" && request.method === "GET") {
+      return servePrivateDownload(request, env, headers);
     }
 
     if (url.pathname === "/api/catalog" && request.method === "GET") {

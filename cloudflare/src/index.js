@@ -1,7 +1,7 @@
-const json = (data, status = 200) =>
+const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers }
   });
 
 function corsHeaders(request, env) {
@@ -10,11 +10,45 @@ function corsHeaders(request, env) {
   if (origin !== allowed) return {};
   return {
     "access-control-allow-origin": allowed,
-    "access-control-allow-methods": "GET,POST,OPTIONS",
+    "access-control-allow-methods": "GET,OPTIONS",
     "access-control-allow-headers": "content-type",
     "vary": "Origin"
   };
 }
+
+const catalog = [
+  {
+    id: "ai-creator-starter-kit",
+    name: "AI Creator Starter Kit",
+    description: "A human-reviewed workflow, reusable prompts, quality checklist, and weekly publishing planner.",
+    status: "free-beta",
+    price: null,
+    currency: null,
+    languages: ["en", "fa"],
+    files: {
+      en: "https://rezzapouya.github.io/soloflow-lab/products/ai-creator-starter-kit.md",
+      fa: "https://rezzapouya.github.io/soloflow-lab/products/ai-creator-starter-kit-fa.md"
+    }
+  },
+  {
+    id: "solo-business-os",
+    name: "Solo Business OS",
+    description: "A lightweight operating system for planning, projects, and repeatable operations.",
+    status: "in-development",
+    price: null,
+    currency: null,
+    languages: []
+  },
+  {
+    id: "ai-tool-decision-matrix",
+    name: "AI Tool Decision Matrix",
+    description: "A structured framework for comparing tools by use case, quality, privacy, limits, and cost.",
+    status: "in-development",
+    price: null,
+    currency: null,
+    languages: []
+  }
+];
 
 export default {
   async fetch(request, env) {
@@ -25,24 +59,15 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname === "/api/health" && request.method === "GET") {
-      return new Response(JSON.stringify({
-        service: "SoloFlow Lab API",
-        status: "scaffold",
-        paymentsEnabled: false
-      }), {
-        headers: { ...headers, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
-      });
+      return json({ service: "SoloFlow Lab API", status: "scaffold", paymentsEnabled: false }, 200, headers);
     }
 
-    // Fail closed: do not accept orders or claim payment until the product
-    // catalogue, verified chain adapters, secrets, and delivery storage exist.
+    if (url.pathname === "/api/catalog" && request.method === "GET") {
+      return json({ service: "SoloFlow Lab", products: catalog }, 200, headers);
+    }
+
     if (url.pathname.startsWith("/api/")) {
-      return new Response(JSON.stringify({
-        error: "Payment and order endpoints are not configured yet."
-      }), {
-        status: 503,
-        headers: { ...headers, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
-      });
+      return json({ error: "This API route is not available." }, 404, headers);
     }
 
     return new Response("Not found", { status: 404, headers });

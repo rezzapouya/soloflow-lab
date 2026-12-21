@@ -10,6 +10,14 @@
 
 Deployment is managed by GitHub Actions from `.github/workflows/deploy-cloudflare.yml`. Pushes to `main` that change `cloudflare/**` or the deployment workflow run JavaScript syntax validation, apply the D1 schema, deploy the Worker, and verify the live health endpoint.
 
+## Intended payment scope
+
+SoloFlow Lab's intended payment methods are **USDT only**:
+- TRON network: TRC20.
+- Ethereum network: ERC20.
+
+There is no fiat checkout. BEP20, other networks, and other tokens are not supported.
+
 ## Current safe operating mode
 
 The Worker is intentionally a scaffold:
@@ -25,12 +33,15 @@ Do not ask customers to send funds for a product until checkout, server-side pay
 ## Requirements before accepting payments
 
 1. Confirm that the operator's country, Cloudflare account, data providers, and intended business activity are eligible under applicable laws and provider terms. Do not bypass geographic, sanctions, or identity restrictions.
-2. Publish finished products with stable IDs, exact prices, supported languages, tested files, refund terms, and support information.
+2. Approve exact USDT prices for each product and publish clear cancellation/refund terms.
 3. Implement independent TRC20 and ERC20 USDT verification. Check the canonical token contract, destination wallet, exact amount, chain, successful transaction receipt, required confirmations, and duplicate/replay prevention. Never trust screenshots or client-side payment claims.
-4. Keep provider credentials in Cloudflare Worker secrets. Never commit API keys, wallet recovery phrases, or private keys to GitHub.
-5. Store paid files in private object storage. Issue short-lived, order-bound download links only after server-side payment verification.
-6. Add rate limiting, abuse controls, audit logging, privacy and retention rules, and end-to-end tests for wrong-network, underpayment, overpayment, reorgs, and duplicate transaction hashes.
-7. Test the complete purchase and delivery lifecycle in a safe test environment before enabling any live payment feature.
+4. The existing shared wallet addresses are not sufficient to identify concurrent orders reliably. Prefer a pool of unique per-order deposit addresses derived from an offline-controlled wallet. Never upload seed phrases or private keys.
+5. Keep provider credentials in Cloudflare Worker secrets. Never commit API keys, wallet recovery phrases, or private keys to GitHub.
+6. Store paid files in private object storage. Issue short-lived, order-bound download links only after server-side payment verification.
+7. Add rate limiting, abuse controls, audit logging, privacy and retention rules, and end-to-end tests for wrong-network, underpayment, overpayment, reorgs, and duplicate transaction hashes.
+8. Test the complete purchase and delivery lifecycle in a safe test environment before enabling any live payment feature.
+
+See [PAYMENTS-ARCHITECTURE.md](PAYMENTS-ARCHITECTURE.md) for the proposed direct-wallet design and go-live gates.
 
 ## Deployment and health check
 

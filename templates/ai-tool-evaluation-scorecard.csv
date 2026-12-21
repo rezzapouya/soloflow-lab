@@ -1,0 +1,2 @@
+Candidate,Test date,Task quality 1-5,Workflow fit 1-5,Privacy 1-5,Reliability 1-5,Total cost 1-5,Capabilities 1-5,Portability 1-5,Language 1-5,Weighted score / 100,Hard gates passed,Known limitations,Decision,Review date
+"Tool A",YYYY-MM-DD,,,,,,,,,,"No","","Investigate",YYYY-MM-DD

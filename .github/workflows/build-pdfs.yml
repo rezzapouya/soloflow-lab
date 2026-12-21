@@ -56,5 +56,6 @@ jobs:
             echo "PDF editions are already up to date."
           else
             git commit -m "Build twelve localized PDF product editions"
+            git pull --rebase origin main
             git push
           fi
